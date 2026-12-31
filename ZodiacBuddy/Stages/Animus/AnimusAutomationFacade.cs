@@ -1,76 +1,78 @@
 using System.Collections.Generic;
+using ZodiacBuddy.Engine.Fates;
+using ZodiacBuddy.Engine.Leves;
+using ZodiacBuddy.Stages.Animus.Book;
 using ZodiacBuddy.Stages.Animus.Data;
-using ZodiacBuddy.Systems.Fates;
-using ZodiacBuddy.Systems.Leves;
+using ZodiacBuddy.Stages.Animus.Enemies;
 
 namespace ZodiacBuddy.Stages.Animus;
 
 internal sealed class AnimusAutomationFacade
 {
-    private readonly AnimusManager animus;
+	private readonly AnimusManager animus;
 
-    internal AnimusAutomationFacade(AnimusManager animus)
-    {
-        this.animus = animus;
-    }
+	internal AnimusAutomationFacade(AnimusManager animus)
+	{
+		this.animus = animus;
+	}
 
-    internal BookAutomationSnapshot GetBookAutomationSnapshot()
-        => animus.GetBookAutomationSnapshot();
+	internal BookAutomationSnapshot GetBookAutomationSnapshot()
+		=> animus.GetBookAutomationSnapshot();
 
-    internal EnemyAutomationSnapshot GetEnemyAutomationSnapshot()
-        => animus.GetEnemyAutomationSnapshot();
+	internal EnemyAutomationSnapshot GetEnemyAutomationSnapshot()
+		=> animus.GetEnemyAutomationSnapshot();
 
-    internal bool StartBookAutomation()
-        => animus.StartBookAutomation();
+	internal bool StartBookAutomation()
+		=> animus.StartBookAutomation();
 
-    internal void CancelBookAutomation()
-        => animus.CancelBookAutomation();
+	internal void CancelBookAutomation()
+		=> animus.CancelBookAutomation();
 
-    internal IReadOnlyList<FateObjectiveDefinition> GetDebugFateTargets()
-        => animus.GetDebugFateTargets();
+	internal IReadOnlyList<FateObjectiveDefinition> GetDebugFateTargets()
+		=> animus.GetDebugFateTargets();
 
-    internal FateAutomationSnapshot GetFateDebugSnapshot()
-        => animus.GetFateAutomationSnapshot();
+	internal FateAutomationSnapshot GetFateDebugSnapshot()
+		=> animus.GetFateAutomationSnapshot();
 
-    internal bool StartDebugFate(uint fateId)
-        => animus.StartDebugFate(fateId);
+	internal bool StartDebugFate(uint fateId)
+		=> animus.StartDebugFate(fateId);
 
-    internal bool StartDebugFateWithGrinding(uint fateId)
-        => animus.StartDebugFateWithGrinding(fateId);
+	internal bool StartDebugFateWithGrinding(uint fateId)
+		=> animus.StartDebugFateWithGrinding(fateId);
 
-    internal bool StartGeneralFateGrinding()
-        => animus.StartGeneralFateGrinding();
+	internal bool StartGeneralFateGrinding()
+		=> animus.StartGeneralFateGrinding();
 
-    internal bool StartDebugLiveFate(uint fateId)
-        => animus.StartDebugLiveFate(fateId);
+	internal bool StartDebugLiveFate(uint fateId)
+		=> animus.StartDebugLiveFate(fateId);
 
-    internal FateGrindingSnapshot GetFateGrindingSnapshot()
-        => animus.GetFateGrindingSnapshot();
+	internal FateGrindingSnapshot GetFateGrindingSnapshot()
+		=> animus.GetFateGrindingSnapshot();
 
-    internal IReadOnlyList<FateRuntimeDiagnostic> GetLiveFateDiagnostics()
-        => animus.GetLiveFateDiagnostics();
+	internal IReadOnlyList<FateRuntimeDiagnostic> GetLiveFateDiagnostics()
+		=> animus.GetLiveFateDiagnostics();
 
-    internal void StopFateGrinding()
-        => animus.StopFateGrinding();
+	internal void StopFateGrinding()
+		=> animus.StopFateGrinding();
 
-    internal void StopGeneralFateGrinding()
-        => animus.StopGeneralFateGrinding();
+	internal void StopGeneralFateGrinding()
+		=> animus.StopGeneralFateGrinding();
 
-    internal void CancelFateDebugRun()
-        => animus.CancelFateDebugRun();
+	internal void CancelFateDebugRun()
+		=> animus.CancelFateDebugRun();
 
-    internal IReadOnlyList<LeveObjectiveDefinition> GetDebugLeveTargets()
-        => animus.GetDebugLeveTargets();
+	internal IReadOnlyList<LeveObjectiveDefinition> GetDebugLeveTargets()
+		=> animus.GetDebugLeveTargets();
 
-    internal bool StartDebugLeveTravel(uint leveId)
-        => animus.StartDebugLeveTravel(leveId);
+	internal bool StartDebugLeveTravel(uint leveId)
+		=> animus.StartDebugLeveTravel(leveId);
 
-    internal LeveAutomationSnapshot GetLeveAutomationSnapshot()
-        => animus.GetLeveAutomationSnapshot();
+	internal LeveAutomationSnapshot GetLeveAutomationSnapshot()
+		=> animus.GetLeveAutomationSnapshot();
 
-    internal bool StartDebugLeveAutomation(uint leveId)
-        => animus.StartDebugLeveAutomation(leveId);
+	internal bool StartDebugLeveAutomation(uint leveId)
+		=> animus.StartDebugLeveAutomation(leveId);
 
-    internal void CancelDebugLeveAutomation()
-        => animus.CancelDebugLeveAutomation();
+	internal void CancelDebugLeveAutomation()
+		=> animus.CancelDebugLeveAutomation();
 }

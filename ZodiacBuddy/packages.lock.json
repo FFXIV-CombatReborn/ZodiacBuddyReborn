@@ -1,7 +1,7 @@
 {
   "version": 1,
   "dependencies": {
-    "net10.0-windows7.0": {
+    "net10.0-windows10.0.26100": {
       "DalamudPackager": {
         "type": "Direct",
         "requested": "[15.0.0, )",
@@ -10,15 +10,15 @@
       },
       "DotNet.ReproducibleBuilds": {
         "type": "Direct",
-        "requested": "[2.0.2, )",
-        "resolved": "2.0.2",
-        "contentHash": "VaHoEN6YHp0jXucxm67vfuRy8zo9ufiKSuaZ4ZudRi8xmWcEFMKxfCsg2nvYNvdISFTURDu+IHqADGh53+Bamw=="
+        "requested": "[2.0.5, )",
+        "resolved": "2.0.5",
+        "contentHash": "8LrlvI1KpjjJ4VGSqZ16yoOCKlQnYS+Y8rYNifNrscmVh5anJcF9E4e0NiDP30BHBMUbkoJ5KdcxoRWM7Pz9Aw=="
       },
       "ECommons": {
         "type": "Direct",
-        "requested": "[3.2.0.9, )",
-        "resolved": "3.2.0.9",
-        "contentHash": "JWD/HU+CUBFRCRTJzdyL+Ld6BedndYXk10bZHNbaGleO6WZQWxUUwAAKtJNZgvyrzQ53fqEvnuHml3mNYORl5w=="
+        "requested": "[3.2.1.31, )",
+        "resolved": "3.2.1.31",
+        "contentHash": "WV7KKHls7YcXGjjI7Wa8JsaesWeLfBC/yQTvETQyiR6m50ekmB6UnD98BzCXXt0XpVRJoLctq4xcbchrgwVfng=="
       },
       "LitJWT": {
         "type": "Direct",
@@ -28,14 +28,26 @@
       },
       "LuminaSupplemental.Excel": {
         "type": "Direct",
-        "requested": "[5.1.5, )",
-        "resolved": "5.1.5",
-        "contentHash": "32kzvAN80hfbMXrYBbS1cApUz20glevUSO6z6IdGcP1AIY/pxD0V1n8Oq7c2YWJ9UCYYyqqTj7WnHpyvfFpOlA==",
+        "requested": "[7.0.1, )",
+        "resolved": "7.0.1",
+        "contentHash": "QRtkqiwRM2Z30mLhaqJ89+fUTKYBGdk0al/DsBzQOYpm0oqkgh+h8i0FmvuDM33FOuyIPtD5HYkVTOM0k9oCGg==",
         "dependencies": {
           "CSVFile": "3.2.1",
           "CsvHelper": "30.0.1",
           "Sylvan.Data.Csv": "1.4.3"
         }
+      },
+      "Microsoft.CodeAnalysis.BannedApiAnalyzers": {
+        "type": "Direct",
+        "requested": "[5.6.0, )",
+        "resolved": "5.6.0",
+        "contentHash": "Kcobt3pnOdO0A+6CKiMHZdTEluJpsfxiV20axtZdmfBQnDmiWTKPJADlgAfdTuKNAnVarrkJa0UEGwuOo91muw=="
+      },
+      "RebornMaterial": {
+        "type": "Direct",
+        "requested": "[7.5.8.32, )",
+        "resolved": "7.5.8.32",
+        "contentHash": "BNxAzR2kCIveCq7khUvOys8lpOoMHXg0peEQCCzN4lKQtmohWFpbhjblm9yPiBofb9cog3ym1hsAp+s7+6mIXQ=="
       },
       "CSVFile": {
         "type": "Transitive",
