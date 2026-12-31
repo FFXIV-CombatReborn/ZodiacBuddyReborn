@@ -1,26 +1,26 @@
-namespace ZodiacBuddy.Stages.Animus;
+namespace ZodiacBuddy.Stages.Animus.Enemies;
 
 internal enum EnemyAutomationState
 {
-    Idle,
-    AwaitingAtmaPathing,
-    Active,
+	Idle,
+	AwaitingAtmaPathing,
+	Active,
 }
 
 internal enum EnemyNavigationDisplayState
 {
-    None,
-    NavmeshNotReady,
-    GeneratingPath,
-    Pathing,
+	None,
+	NavmeshNotReady,
+	GeneratingPath,
+	Pathing,
 }
 
 internal readonly record struct EnemyAutomationSnapshot(
-    EnemyAutomationState State,
-    string? TargetName,
-    ulong TargetId,
-    byte? BookProgress,
-    int PendingCredits,
-    bool WaitingForBookCredit,
-    bool ClearingCombat,
-    EnemyNavigationDisplayState NavigationState);
+	EnemyAutomationState State,
+	string? TargetName,
+	ulong TargetId,
+	byte? BookProgress,
+	int PendingCredits,
+	bool WaitingForBookCredit,
+	bool ClearingCombat,
+	EnemyNavigationDisplayState NavigationState);

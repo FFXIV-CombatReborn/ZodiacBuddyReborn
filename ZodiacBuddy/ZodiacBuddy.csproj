@@ -6,19 +6,48 @@
     <Version>1.13.0.0</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>ZodiacBuddyReborn</AssemblyName>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <WarningsAsErrors>$(WarningsAsErrors);RS0030</WarningsAsErrors>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="LitJWT" Version="2.0.2" />
-    <PackageReference Include="LuminaSupplemental.Excel" Version="5.1.5" />
+    <PackageReference Include="LuminaSupplemental.Excel" Version="7.0.1" />
   </ItemGroup>
 
   <ItemGroup>
-	  <PackageReference Include="ECommons" Version="3.2.0.9" />
+	  <PackageReference Include="ECommons" Version="3.2.1.31" />
+	  <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0">
+	    <PrivateAssets>all</PrivateAssets>
+	    <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+	  </PackageReference>
+	  <PackageReference Include="RebornMaterial" Version="7.5.8.32" />
+	  <AdditionalFiles Include="..\BannedSymbols.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="ZodiacBuddy.Configuration" />
+    <Using Include="ZodiacBuddy.Engine" />
+    <Using Include="ZodiacBuddy.Engine.Helpers" />
+    <Using Include="ZodiacBuddy.Integrations.CombatMovement" />
+    <Using Include="ZodiacBuddy.Integrations.IPC" />
+    <Using Include="ZodiacBuddy.Integrations.Pathfinding" />
+    <Using Include="ZodiacBuddy.Integrations.Rotation" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\ZBR_Icon.png" LogicalName="ZodiacBuddyReborn.Resources.ZBR_Icon.png" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Update="DalamudPackager" Version="15.0.0" />
-    <PackageReference Update="DotNet.ReproducibleBuilds" Version="2.0.2" />
+    <PackageReference Update="DotNet.ReproducibleBuilds" Version="2.0.5" />
   </ItemGroup>
+
+  <Target Name="ExcludeWindowsSdkProjection" AfterTargets="ResolveReferences">
+    <ItemGroup>
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.NuGetPackageId)' == 'Microsoft.Windows.SDK.NET.Ref'" />
+    </ItemGroup>
+  </Target>
 </Project>

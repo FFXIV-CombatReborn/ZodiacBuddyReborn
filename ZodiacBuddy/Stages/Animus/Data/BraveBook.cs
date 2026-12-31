@@ -1,197 +1,281 @@
+using Lumina.Excel.Sheets;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-
-using Lumina.Excel.Sheets;
 
 namespace ZodiacBuddy.Stages.Animus.Data;
 
-internal struct BraveBook {
-    private static readonly Dictionary<uint, BraveBook> Dataset = [];
+internal struct BraveBook
+{
+	private static readonly Dictionary<uint, BraveBook> Dataset = [];
+	private static readonly FateObjectiveDefinition[] AllFateTargets;
+	private static readonly LeveObjectiveDefinition[] AllLeveTargets;
 
-    static BraveBook() {
-        PopulateDataset();
-    }
+	static BraveBook()
+	{
+		PopulateDataset();
+		AllFateTargets = BuildAllFateTargets();
+		AllLeveTargets = BuildAllLeveTargets();
+	}
 
-    public string Name { get; init; }
+	public string Name { get; init; }
 
-    public EnemyObjectiveDefinition[] Enemies { get; init; }
+	public EnemyObjectiveDefinition[] Enemies { get; init; }
 
-    public DungeonObjectiveDefinition[] Dungeons { get; init; }
+	public DungeonObjectiveDefinition[] Dungeons { get; init; }
 
-    public FateObjectiveDefinition[] Fates { get; init; }
+	public FateObjectiveDefinition[] Fates { get; init; }
 
-    public LeveObjectiveDefinition[] Leves { get; init; }
+	public LeveObjectiveDefinition[] Leves { get; init; }
 
-    public static BraveBook GetValue(uint bookId)
-        => Dataset[bookId];
+	public static BraveBook GetValue(uint bookId)
+		=> Dataset[bookId];
 
-    internal static bool TryGetValue(uint bookId, out BraveBook book)
-        => Dataset.TryGetValue(bookId, out book);
+	internal static bool TryGetValue(uint bookId, out BraveBook book)
+		=> Dataset.TryGetValue(bookId, out book);
 
-    internal static IReadOnlyList<FateObjectiveDefinition> GetAllFateTargets()
-        => Dataset.Values
-            .SelectMany(book => book.Fates)
-            .Where(target => target.FateId != 0)
-            .GroupBy(target => target.FateId)
-            .Select(group => group.First())
-            .OrderBy(target => target.ZoneName)
-            .ThenBy(target => target.Name)
-            .ToArray();
+	internal static IReadOnlyList<FateObjectiveDefinition> GetAllFateTargets()
+		=> AllFateTargets;
 
-    internal static IReadOnlyList<LeveObjectiveDefinition> GetAllLeveTargets()
-        => Dataset.Values
-            .SelectMany(book => book.Leves)
-            .Where(target => target.LeveId != 0)
-            .GroupBy(target => target.LeveId)
-            .Select(group => group.First())
-            .OrderBy(target => target.ZoneName)
-            .ThenBy(target => target.Issuer)
-            .ThenBy(target => target.Name)
-            .ToArray();
+	internal static IReadOnlyList<LeveObjectiveDefinition> GetAllLeveTargets()
+		=> AllLeveTargets;
 
-    internal static bool TryGetLeveTarget(uint bookId, uint leveId, out LeveObjectiveDefinition target)
-    {
-        if (Dataset.TryGetValue(bookId, out var book))
-        {
-            foreach (var candidate in book.Leves)
-            {
-                if (candidate.LeveId == leveId)
-                {
-                    target = candidate;
-                    return true;
-                }
-            }
-        }
+	internal static bool TryGetFateTarget(uint fateId, out FateObjectiveDefinition target)
+	{
+		foreach (var candidate in AllFateTargets)
+		{
+			if (candidate.FateId == fateId)
+			{
+				target = candidate;
+				return true;
+			}
+		}
 
-        target = default;
-        return false;
-    }
+		target = default;
+		return false;
+	}
 
-    private static void PopulateDataset() {
-        try {
-            var relicNoteSheet = Service.DataManager.GetExcelSheet<RelicNote>();
+	internal static bool TryGetLeveTarget(uint leveId, out LeveObjectiveDefinition target)
+	{
+		foreach (var candidate in AllLeveTargets)
+		{
+			if (candidate.LeveId == leveId)
+			{
+				target = candidate;
+				return true;
+			}
+		}
 
-            foreach (var bookRow in relicNoteSheet) {
-                if (!bookRow.EventItem.IsValid)
-                    continue;
-                var eventItem = bookRow.EventItem.Value;
+		target = default;
+		return false;
+	}
 
-                var bookName = eventItem.Name.ExtractText();
+	private static FateObjectiveDefinition[] BuildAllFateTargets()
+	{
+		HashSet<uint> seen = [];
+		List<FateObjectiveDefinition> targets = [];
+		foreach (var book in Dataset.Values)
+		{
+			foreach (var target in book.Fates)
+			{
+				if (target.FateId != 0 && seen.Add(target.FateId))
+				{
+					targets.Add(target);
+				}
+			}
+		}
 
-                var enemyCount = bookRow.MonsterNoteTargetCommon.Count;
-                var dungeonCount = bookRow.MonsterNoteTargetNM.Count;
-                var fateCount = bookRow.Fate.Count;
-                var leveCount = bookRow.Leve.Count;
+		targets.Sort(static (left, right) =>
+		{
+			var comparison = string.Compare(left.ZoneName, right.ZoneName, StringComparison.CurrentCulture);
+			comparison = comparison != 0 ? comparison : string.Compare(left.Name, right.Name, StringComparison.CurrentCulture);
+			return comparison != 0 ? comparison : left.FateId.CompareTo(right.FateId);
+		});
+		return [.. targets];
+	}
 
-                var braveBook = Dataset[bookRow.RowId] = new BraveBook {
-                    Name = bookName,
-                    Enemies = new EnemyObjectiveDefinition[enemyCount],
-                    Dungeons = new DungeonObjectiveDefinition[dungeonCount],
-                    Fates = new FateObjectiveDefinition[fateCount],
-                    Leves = new LeveObjectiveDefinition[leveCount],
-                };
+	private static LeveObjectiveDefinition[] BuildAllLeveTargets()
+	{
+		HashSet<uint> seen = [];
+		List<LeveObjectiveDefinition> targets = [];
+		foreach (var book in Dataset.Values)
+		{
+			foreach (var target in book.Leves)
+			{
+				if (target.LeveId != 0 && seen.Add(target.LeveId))
+				{
+					targets.Add(target);
+				}
+			}
+		}
 
-                for (var i = 0; i < enemyCount; i++) {
-                    var mntc = bookRow.MonsterNoteTargetCommon[i].Value;
+		targets.Sort(static (left, right) =>
+		{
+			var comparison = string.Compare(left.ZoneName, right.ZoneName, StringComparison.CurrentCulture);
+			comparison = comparison != 0 ? comparison : string.Compare(left.Issuer, right.Issuer, StringComparison.CurrentCulture);
+			comparison = comparison != 0 ? comparison : string.Compare(left.Name, right.Name, StringComparison.CurrentCulture);
+			return comparison != 0 ? comparison : left.LeveId.CompareTo(right.LeveId);
+		});
+		return [.. targets];
+	}
 
-                    var zoneRow = mntc.PlaceNameZone[0].Value;
-                    var zoneName = zoneRow.Name.ExtractText();
-                    var zoneId = zoneRow.RowId;
+	internal static bool TryGetLeveTarget(uint bookId, uint leveId, out LeveObjectiveDefinition target)
+	{
+		if (Dataset.TryGetValue(bookId, out var book))
+		{
+			foreach (var candidate in book.Leves)
+			{
+				if (candidate.LeveId == leveId)
+				{
+					target = candidate;
+					return true;
+				}
+			}
+		}
 
-                    var locationName = mntc.PlaceNameLocation[0].Value.Name.ExtractText();
+		target = default;
+		return false;
+	}
 
-                    var name = mntc.BNpcName.Value.Singular.ExtractText();
+	private static void PopulateDataset()
+	{
+		try
+		{
+			var relicNoteSheet = Service.DataManager.GetExcelSheet<RelicNote>();
 
-                    var position = BraveBookLocationCatalog.GetMonsterPosition(mntc.RowId);
+			foreach (var bookRow in relicNoteSheet)
+			{
+				if (!bookRow.EventItem.IsValid)
+				{
+					continue;
+				}
 
-                    braveBook.Enemies[i] = new EnemyObjectiveDefinition {
-                        Name = name,
-                        MonsterNoteTargetId = mntc.RowId,
-                        MonsterSlot = i,
-                        BNpcNameId = mntc.BNpcName.RowId,
-                        ZoneName = zoneName,
-                        ZoneId = zoneId,
-                        LocationName = locationName,
-                        Position = position,
-                    };
-                }
+				var eventItem = bookRow.EventItem.Value;
 
-                for (var i = 0; i < dungeonCount; i++) {
-                    var mntc = bookRow.MonsterNoteTargetNM[i].Value;
+				var bookName = eventItem.Name.ExtractText();
 
-                    var zoneRow = mntc.PlaceNameZone[0].Value;
-                    var zoneName = zoneRow.Name.ExtractText();
-                    var zoneId = zoneRow.RowId;
+				var enemyCount = bookRow.MonsterNoteTargetCommon.Count;
+				var dungeonCount = bookRow.MonsterNoteTargetNM.Count;
+				var fateCount = bookRow.Fate.Count;
+				var leveCount = bookRow.Leve.Count;
 
-                    var locationName = mntc.PlaceNameLocation[0].Value.Name.ExtractText();
+				var braveBook = Dataset[bookRow.RowId] = new BraveBook
+				{
+					Name = bookName,
+					Enemies = new EnemyObjectiveDefinition[enemyCount],
+					Dungeons = new DungeonObjectiveDefinition[dungeonCount],
+					Fates = new FateObjectiveDefinition[fateCount],
+					Leves = new LeveObjectiveDefinition[leveCount],
+				};
 
-                    var name = mntc.BNpcName.Value.Singular;
+				for (var i = 0; i < enemyCount; i++)
+				{
+					var mntc = bookRow.MonsterNoteTargetCommon[i].Value;
 
-                    var position = BraveBookLocationCatalog.GetMonsterPosition(mntc.RowId);
+					var zoneRow = mntc.PlaceNameZone[0].Value;
+					var zoneName = zoneRow.Name.ExtractText();
+					var zoneId = zoneRow.RowId;
 
-                    var cfcId = position.TerritoryType.Value.ContentFinderCondition.Value.RowId;
+					var locationName = mntc.PlaceNameLocation[0].Value.Name.ExtractText();
 
-                    braveBook.Dungeons[i] = new DungeonObjectiveDefinition {
-                        Name = name.ExtractText(),
-                        ZoneName = zoneName,
-                        ZoneId = zoneId,
-                        LocationName = locationName,
-                        Position = position,
-                        ContentsFinderConditionId = cfcId,
-                        DungeonSlot = i,
-                    };
-                }
+					var name = mntc.BNpcName.Value.Singular.ExtractText();
 
-                for (var i = 0; i < fateCount; i++) {
-                    var fate = bookRow.Fate[i].Value;
-                    var fateId = fate.RowId;
+					var position = BraveBookLocationCatalog.GetMonsterPosition(mntc.RowId);
 
-                    var position = BraveBookLocationCatalog.GetFatePosition(fateId);
+					braveBook.Enemies[i] = new EnemyObjectiveDefinition
+					{
+						Name = name,
+						MonsterNoteTargetId = mntc.RowId,
+						MonsterSlot = i,
+						BNpcNameId = mntc.BNpcName.RowId,
+						ZoneName = zoneName,
+						ZoneId = zoneId,
+						LocationName = locationName,
+						Position = position,
+					};
+				}
 
-                    var zoneName = position.TerritoryType.Value.PlaceName.Value.Name.ExtractText();
-                    var zoneId = position.TerritoryType.RowId;
+				for (var i = 0; i < dungeonCount; i++)
+				{
+					var mntc = bookRow.MonsterNoteTargetNM[i].Value;
 
-                    var name = fate.Name;
+					var zoneRow = mntc.PlaceNameZone[0].Value;
+					var zoneName = zoneRow.Name.ExtractText();
+					var zoneId = zoneRow.RowId;
 
-                    braveBook.Fates[i] = new FateObjectiveDefinition {
-                        Name = name.ExtractText(),
-                        ZoneName = zoneName,
-                        ZoneId = zoneId,
-                        LocationName = string.Empty,
-                        Position = position,
-                        FateId = fateId,
-                        FateSlot = i,
-                    };
-                }
+					var locationName = mntc.PlaceNameLocation[0].Value.Name.ExtractText();
 
-                for (var i = 0; i < leveCount; i++) {
-                    var leve = bookRow.Leve[i].Value;
-                    var leveId = leve.RowId;
-                    var leveName = leve.Name.ExtractText();
+					var name = mntc.BNpcName.Value.Singular;
 
-                    var position = BraveBookLocationCatalog.GetLevePosition(leveId);
-                    var issuerName = BraveLeveCatalog.GetIssuer(leveId);
+					var position = BraveBookLocationCatalog.GetMonsterPosition(mntc.RowId);
 
-                    var zoneName = position.TerritoryType.Value.PlaceName.Value.Name.ExtractText();
-                    var zoneId = position.TerritoryType.RowId;
+					var cfcId = position.TerritoryType.Value.ContentFinderCondition.Value.RowId;
 
-                    braveBook.Leves[i] = new LeveObjectiveDefinition {
-                        Name = leveName,
-                        Issuer = issuerName,
-                        ZoneName = zoneName,
-                        ZoneId = zoneId,
-                        LocationName = string.Empty,
-                        Position = position,
-                        LeveId = leveId,
-                        LeveSlot = i,
-                    };
-                }
-            }
-        }
-        catch (Exception ex) {
-            Service.PluginLog.Error(ex, "[ZodiacBuddy/BOOK] An error occurred during plugin data load.");
-            throw;
-        }
-    }
+					braveBook.Dungeons[i] = new DungeonObjectiveDefinition
+					{
+						Name = name.ExtractText(),
+						ZoneName = zoneName,
+						ZoneId = zoneId,
+						LocationName = locationName,
+						Position = position,
+						ContentsFinderConditionId = cfcId,
+						DungeonSlot = i,
+					};
+				}
+
+				for (var i = 0; i < fateCount; i++)
+				{
+					var fate = bookRow.Fate[i].Value;
+					var fateId = fate.RowId;
+
+					var position = BraveBookLocationCatalog.GetFatePosition(fateId);
+
+					var zoneName = position.TerritoryType.Value.PlaceName.Value.Name.ExtractText();
+					var zoneId = position.TerritoryType.RowId;
+
+					var name = fate.Name;
+
+					braveBook.Fates[i] = new FateObjectiveDefinition
+					{
+						Name = name.ExtractText(),
+						ZoneName = zoneName,
+						ZoneId = zoneId,
+						LocationName = string.Empty,
+						Position = position,
+						FateId = fateId,
+						FateSlot = i,
+					};
+				}
+
+				for (var i = 0; i < leveCount; i++)
+				{
+					var leve = bookRow.Leve[i].Value;
+					var leveId = leve.RowId;
+					var leveName = leve.Name.ExtractText();
+
+					var position = BraveBookLocationCatalog.GetLevePosition(leveId);
+					var issuerName = BraveLeveCatalog.GetIssuer(leveId);
+
+					var zoneName = position.TerritoryType.Value.PlaceName.Value.Name.ExtractText();
+					var zoneId = position.TerritoryType.RowId;
+
+					braveBook.Leves[i] = new LeveObjectiveDefinition
+					{
+						Name = leveName,
+						Issuer = issuerName,
+						ZoneName = zoneName,
+						ZoneId = zoneId,
+						LocationName = string.Empty,
+						Position = position,
+						LeveId = leveId,
+						LeveSlot = i,
+					};
+				}
+			}
+		}
+		catch (Exception ex)
+		{
+			Service.PluginLog.Error(ex, "[ZodiacBuddy/BOOK] An error occurred during plugin data load.");
+			throw;
+		}
+	}
 }
